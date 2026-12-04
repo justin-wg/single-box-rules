@@ -1,78 +1,164 @@
 <!doctype html>
 <html lang="zh-CN">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>导入 Hiddify 路由规则</title>
+<meta name="description" content="选择 Loyalsoldier 分流规则，通过链接、剪贴板或 JSON 文件导入 Hiddify。">
+<title>Hiddify 路由导入助手 · single-box-rules</title>
 <style>
-  :root { color-scheme: light dark; font: 1rem/1.65 system-ui, sans-serif; }
-  body { max-width: 40rem; margin: 8vh auto; padding: 0 1.25rem; }
-  h1 { font-size: 1.55rem; }
-  a { text-underline-offset: .2em; }
-  button { font: inherit; cursor: pointer; }
-  li { margin-block: .6rem; }
-  textarea { box-sizing: border-box; width: 100%; }
+  :root { color-scheme:light; font:16px/1.55 Inter,-apple-system,"PingFang SC",sans-serif; color:#1b2b39; background:#f3f6f7; accent-color:#086353 }
+  * { box-sizing:border-box }
+  body { margin:0 } main,header,footer { max-width:69rem; margin:auto; padding:0 1.25rem }
+  header,footer { display:flex; align-items:center; justify-content:space-between; gap:1rem; min-height:4rem }
+  header { border-bottom:1px solid #ccd6d8 } header strong { font-size:1rem }
+  a { color:#075e51; text-underline-offset:.2em }
+  h1 { margin:2.2rem 0 .35rem; font-size:clamp(1.8rem,4vw,2.75rem); letter-spacing:-.045em }
+  h2 { margin:0; font-size:1.2rem } p { margin:.5rem 0 1rem }
+  .intro,small,footer { color:#485e65 } .layout { display:grid; grid-template-columns:minmax(0,1.9fr) minmax(16rem,1fr); align-items:start; gap:1.2rem; margin-top:1.5rem }
+  section,aside { background:white; border:1px solid #cdd8d9; border-radius:14px; padding:1.25rem }
+  .heading { display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem }
+  #count { font-size:.9rem; color:#35594e }
+  .rules { display:grid; grid-template-columns:1fr 1fr; gap:.5rem }
+  .rule { display:flex; gap:.6rem; align-items:center; border:1px solid #d6dfe1; border-radius:8px; padding:.65rem; cursor:pointer; min-width:0 }
+  .rule:has(:checked) { background:#edf7f3; border-color:#94beb1 }
+  input[type=checkbox] { width:1.05rem; height:1.05rem; flex:none }
+  small { display:block; font-size:.875rem } .caution { color:#844711; font-weight:650 }
+  label[for=source] { display:block; margin:1rem 0 .25rem } select,button,textarea { font:inherit }
+  select,button { border:1px solid #adbfbd; border-radius:7px; padding:.6rem .75rem; color:inherit; background:white }
+  select { width:100% } button { cursor:pointer } button:disabled { opacity:.45; cursor:default }
+  button.primary { background:#075c4f; border-color:#075c4f; color:white; width:100%; margin:.9rem 0 .45rem; font-weight:650 }
+  .secondary { display:flex; gap:.45rem } .secondary button { flex:1 }
+  .note { background:#fbf4e6; border-left:3px solid #af7934; padding:.7rem .9rem; margin:1rem 0; font-size:.92rem }
+  textarea { width:100% } details { margin-top:.8rem; font-size:.92rem } summary { cursor:pointer } #status { color:#075c4f; margin:0 } #status:not(:empty){ margin-top:.6rem }
+  :focus-visible { outline:3px solid #247bc0; outline-offset:2px }
+  @media(max-width:760px){ .layout { grid-template-columns:1fr } h1 {margin-top:1.5rem} }
+  @media(max-width:480px){.rules{grid-template-columns:1fr} section,aside{padding:1rem}}
 </style>
+</head>
+<body>
+<header><strong>single-box-rules</strong><a href="https://github.com/justin-wg/single-box-rules">GitHub 仓库</a></header>
 <main>
-  <h1>导入 Hiddify 路由规则</h1>
-  <p>两个下载源使用相同的 14 份规则，默认启用 7 份。任选一个即可。</p>
-  <p><strong>导入会替换现有自定义路由。</strong>如需备份，先在 Hiddify「设置 → 路由 → ⋮」选择「保存规则到文件」。</p>
-  <p>已经打开「路由」页时，推荐下载 JSON，再从右上角 ⋮ 选择「从文件导入规则」。也可以复制导入链接，选择「从剪贴板导入规则」。</p>
-  <ul>
-    <li id="cdn"><a download="hiddify-cdn.json" href="https://github.com/justin-wg/single-box-rules/raw/refs/heads/main/import/hiddify-cdn.json">下载 jsDelivr 版 JSON</a></li>
-    <li id="raw"><a download="hiddify-raw.json" href="https://github.com/justin-wg/single-box-rules/raw/refs/heads/main/import/hiddify-raw.json">下载 GitHub Raw 版 JSON</a></li>
-  </ul>
-  <p id="status" role="status"></p>
-  <textarea id="manual" aria-label="手动复制导入链接" rows="3" readonly hidden></textarea>
+  <h1>Hiddify 路由导入助手</h1>
+  <p class="intro">选择需要的规则。导入后，Hiddify 按列出的顺序匹配，再检查内置规则。</p>
+  <noscript>请开启 JavaScript 以选择规则，或从 GitHub 仓库的 README 下载固定预设。</noscript>
+  <div class="layout">
+    <section aria-labelledby="rules-title">
+      <div class="heading"><h2 id="rules-title">路由规则</h2><span id="count" aria-live="polite"></span></div>
+      <div class="rules" id="rules"></div>
+    </section>
+    <aside aria-labelledby="import-title">
+      <h2 id="import-title">导入到 Hiddify</h2>
+      <label for="source">规则下载源</label>
+      <select id="source"><option value="cdn">jsDelivr 加速</option><option value="raw">GitHub Raw</option></select>
+      <p class="note"><strong>导入会替换现有自定义路由。</strong>如需备份，请先在「设置 → 路由 → ⋮」保存规则。节点订阅会保留。</p>
+      <button id="open" class="primary" disabled>打开 Hiddify</button>
+      <div class="secondary"><button id="copy" disabled>复制链接</button><button id="download" disabled>下载 JSON</button></div>
+      <p id="status" role="status"></p>
+      <textarea id="manual" aria-label="手动复制导入链接" rows="3" readonly hidden></textarea>
+      <details><summary>使用剪贴板或文件导入</summary><p>在 Hiddify「设置 → 路由 → ⋮」中选择「从剪贴板导入规则」或「从文件导入规则」。</p></details>
+      <details><summary>内置规则顺序与开关</summary><p>内置规则排在所选规则之后，并使用客户端默认开关：局域网与地区直连开启，系统服务直连与广告拦截关闭。</p></details>
+    </aside>
+  </div>
 </main>
+<footer><span>规则来源 · <a href="https://github.com/Loyalsoldier/clash-rules">Loyalsoldier/clash-rules</a></span></footer>
 <script>
-  const sources = {
-    cdn: 'https://cdn.jsdelivr.net/gh/justin-wg/single-box-rules@main/import/hiddify-cdn.json',
-    raw: 'https://raw.githubusercontent.com/justin-wg/single-box-rules/main/import/hiddify-raw.json'
+  // Ordered as they appear in Hiddify. Each entry describes one upstream SRS.
+  const catalog = [
+    ['reject', '广告拦截', 3, true], ['private', '私有网络域名', 1, true],
+    ['lancidr', '局域网 IP', 1, true], ['applications', '桌面应用直连', 1, false],
+    ['icloud', 'iCloud 直连', 1, false], ['apple', 'Apple 直连', 1, false],
+    ['google', 'Google 代理', 0, false], ['proxy', '代理域名', 0, true],
+    ['direct', '直连域名', 1, true], ['telegramcidr', 'Telegram IP', 0, true],
+    ['cncidr', '中国大陆 IP', 1, true], ['gfw', 'GFWList', 0, false],
+    ['greatfire', 'GreatFire', 0, false], ['tld-not-cn', '非中国大陆顶级域名', 0, false]
+  ];
+  const bases = {
+    cdn: 'https://cdn.jsdelivr.net/gh/justin-wg/single-box-rules@release/srs/',
+    raw: 'https://raw.githubusercontent.com/justin-wg/single-box-rules/release/srs/'
   };
-  const status = document.getElementById('status');
-  const manual = document.getElementById('manual');
-  for (const [id, url] of Object.entries(sources)) loadPreset(id, url);
-
-  async function loadPreset(id, url) {
-    const row = document.getElementById(id);
-    try {
-      const response = await fetch(url);
-      if (!response.ok) throw new Error(response.status);
-      const preset = await response.json();
-      if (!Array.isArray(preset['1']) || !preset['1'].length) throw new Error('缺少规则');
-      const json = JSON.stringify(preset);
-      row.querySelector('a').href = URL.createObjectURL(new Blob([json], {type: 'application/json'}));
-      // Hiddify 5.9.15 exports a JSON string containing its protobuf JSON.
-      const bytes = new TextEncoder().encode(JSON.stringify(json));
-      const data = btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(''));
-      const uri = 'hiddify:///settings/routing-options?routeRule=' + encodeURIComponent(data);
-      const copy = document.createElement('button');
-      copy.textContent = '复制导入链接';
-      copy.addEventListener('click', () => copyLink(uri));
-      const open = document.createElement('a');
-      open.textContent = '唤起 Hiddify';
-      open.href = uri;
-      open.addEventListener('click', () => {
-        status.textContent = '若没有弹窗，请退出 Hiddify 的「路由」页后重试，或使用同一行的复制链接或下载 JSON。';
-      });
-      row.append(' · ', copy, ' · ', open);
-    } catch {
-      row.append('（可直接下载文件后导入）');
+  const builtins = [['bypassLan',true],['systemDirect',false],['blockAds',false],['bypassRegion',true]];
+  const get = id => document.getElementById(id);
+  const rules = get('rules');
+  for (const [tag, title, outbound, initial] of catalog) {
+    const label = document.createElement('label');
+    label.className = 'rule';
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.value = tag;
+    checkbox.checked = initial;
+    const text = document.createElement('span');
+    text.textContent = title;
+    if (tag === 'google') {
+      const caution = document.createElement('span');
+      caution.className = 'caution';
+      caution.textContent = ' · 慎用';
+      text.append(caution);
     }
+    const meta = document.createElement('small');
+    meta.textContent = tag + ' · ' + ({0:'代理',1:'直连',3:'拦截'})[outbound];
+    text.append(meta);
+    label.append(checkbox, text);
+    rules.append(label);
   }
+  function selected() {
+    return new Set(Array.from(rules.querySelectorAll('input:checked'), input => input.value));
+  }
+  function refresh() {
+    const count = selected().size;
+    get('count').textContent = '已选 ' + count + ' / ' + catalog.length;
+    for (const id of ['open','copy','download']) get(id).disabled = count === 0;
+    get('manual').hidden = true;
+    get('status').textContent = count ? '' : '请至少选择一项规则。';
+  }
+  rules.addEventListener('change', refresh);
+  get('source').addEventListener('change', refresh);
+  refresh();
 
-  async function copyLink(uri) {
+  function preset() {
+    const chosen = selected();
+    const base = bases[get('source').value];
+    const entries = [];
+    for (const [tag, title, outbound] of catalog) {
+      if (chosen.has(tag)) entries.push({'1':entries.length,'2':true,'3':title + (tag === 'google' ? '（慎用）' : '') + ' · ' + tag,'4':outbound,'5':[base + tag + '.srs']});
+    }
+    // Hiddify prepends missing built-ins when importing. Include their identities at the tail.
+    for (const [key, enabled] of builtins) entries.push({'1':entries.length,'2':enabled,'3':'builtin:' + key});
+    return {'1':entries};
+  }
+  function shareLink() {
+    const bytes = new TextEncoder().encode(JSON.stringify(JSON.stringify(preset())));
+    return 'hiddify:///settings/routing-options?routeRule=' + encodeURIComponent(btoa(Array.from(bytes, n => String.fromCharCode(n)).join('')));
+  }
+  get('open').onclick = () => {
+    get('status').textContent = '若没有弹窗，可复制链接或下载 JSON，再从 Hiddify 路由菜单导入。';
+    location.href = shareLink();
+  };
+  get('copy').onclick = async () => {
+    const uri = shareLink();
     try {
       await navigator.clipboard.writeText(uri);
-      manual.hidden = true;
-      status.textContent = '已复制。在 Hiddify「设置 → 路由 → ⋮」选择「从剪贴板导入规则」。';
+      get('status').textContent = '已复制。请在 Hiddify 路由菜单中选择「从剪贴板导入规则」。';
     } catch {
-      manual.value = uri;
+      const manual = get('manual');
       manual.hidden = false;
+      manual.value = uri;
       manual.focus();
       manual.select();
-      status.textContent = '请复制下方已选中的完整链接，再在 Hiddify 路由菜单中选择「从剪贴板导入规则」。';
+      get('status').textContent = '请复制下方已选中的链接。';
     }
-  }
+  };
+  get('download').onclick = () => {
+    const blob = new Blob([JSON.stringify(preset(), null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'hiddify-' + get('source').value + '.json';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    get('status').textContent = '请在 Hiddify 路由菜单中选择「从文件导入规则」。';
+  };
 </script>
+</body>
 </html>

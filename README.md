@@ -4,12 +4,15 @@
 
 ## 一键导入 Hiddify
 
-**导入会替换现有自定义路由列表，节点订阅会保留。** 如果已配置自定义路由，请先在「设置 → 路由 → ⋮」保存规则到文件。Hiddify 会把缺少的内置规则按默认状态补回列表顶部，导入后可调整顺序。[Hiddify 5.9.15 导入实现](https://github.com/hiddify/hiddify-app/blob/v5.9.15/lib/features/route_rules/notifier/rules_notifier.dart)
+[打开公共导入助手](https://justin-wg.github.io/single-box-rules/) · [下载离线版 HTML](https://github.com/justin-wg/single-box-rules/raw/refs/heads/main/import/hiddify.html)
 
-- **打开 Hiddify 导入**：下载 [导入助手 HTML](https://github.com/justin-wg/single-box-rules/raw/refs/heads/main/import/hiddify.html)，在浏览器中打开，选择同一行的「唤起 Hiddify」。如果客户端已经停在「路由」页，可先返回上一级再试；内嵌浏览器没有反应时，使用「复制导入链接」，再到 Hiddify「设置 → 路由 → ⋮ → 从剪贴板导入规则」。
-- **从文件导入**：保存一份 JSON，在「设置 → 路由 → ⋮ → 从文件导入规则」中选择它。两个版本策略相同，规则下载源分别为 [jsDelivr 加速](https://cdn.jsdelivr.net/gh/justin-wg/single-box-rules@main/import/hiddify-cdn.json) 和 [GitHub Raw](https://raw.githubusercontent.com/justin-wg/single-box-rules/main/import/hiddify-raw.json)。
+从 14 份规则中勾选需要的项目，选择 jsDelivr 或 GitHub Raw，再点击「打开 Hiddify」。默认勾选 7 项。Google 列表按上游说明标为「慎用」，默认不选；手动勾选后沿用上游白名单示例中的代理出站。未勾选的规则不会加入自选文件。
 
-预设包含全部 14 份规则。默认启用广告拦截、私有域名直连、局域网 IP 直连、代理域名、直连域名、Telegram IP 代理和中国大陆 IP 直连。Apple、iCloud、Google、桌面进程、GFWList、GreatFire 和非中国大陆顶级域名可按需开启。未命中的流量继续按客户端其余规则处理。远程 SRS 会定期刷新，日常更新无需重复导入。
+如客户端未弹出提示，可用「复制链接」搭配 Hiddify 的「从剪贴板导入规则」，或「下载 JSON」搭配「从文件导入规则」。两项都在「设置 → 路由 → ⋮」菜单中。远程 SRS 会定期刷新，只需导入一次。
+
+**导入会替换现有自定义路由列表，保留节点订阅。** 如需备份，请先在同一菜单中保存规则到文件。所选规则按页面顺序排在内置规则之前。导入包将内置规则放在末尾，并采用 Hiddify 默认开关：局域网与地区直连开启，系统服务直连与广告拦截关闭；地区为「其他」时，客户端会省略地区规则。[Hiddify 5.9.15 导入实现](https://github.com/hiddify/hiddify-app/blob/v5.9.15/lib/features/route_rules/notifier/rules_notifier.dart)
+
+也可直接下载包含全部 14 项的固定预设，其中 7 项启用、Google 关闭：[jsDelivr 规则源](https://cdn.jsdelivr.net/gh/justin-wg/single-box-rules@main/import/hiddify-cdn.json) · [GitHub Raw 规则源](https://raw.githubusercontent.com/justin-wg/single-box-rules/main/import/hiddify-raw.json)。
 
 ## 原生 sing-box 配置
 
@@ -35,7 +38,7 @@
 | `private` | 私有网络域名 | [Raw](https://raw.githubusercontent.com/justin-wg/single-box-rules/release/srs/private.srs) | [jsDelivr](https://cdn.jsdelivr.net/gh/justin-wg/single-box-rules@release/srs/private.srs) | [Raw](https://raw.githubusercontent.com/justin-wg/single-box-rules/release/json/private.json) | [jsDelivr](https://cdn.jsdelivr.net/gh/justin-wg/single-box-rules@release/json/private.json) |
 | `apple` | Apple 在中国大陆可直连的域名 | [Raw](https://raw.githubusercontent.com/justin-wg/single-box-rules/release/srs/apple.srs) | [jsDelivr](https://cdn.jsdelivr.net/gh/justin-wg/single-box-rules@release/srs/apple.srs) | [Raw](https://raw.githubusercontent.com/justin-wg/single-box-rules/release/json/apple.json) | [jsDelivr](https://cdn.jsdelivr.net/gh/justin-wg/single-box-rules@release/json/apple.json) |
 | `icloud` | iCloud 域名 | [Raw](https://raw.githubusercontent.com/justin-wg/single-box-rules/release/srs/icloud.srs) | [jsDelivr](https://cdn.jsdelivr.net/gh/justin-wg/single-box-rules@release/srs/icloud.srs) | [Raw](https://raw.githubusercontent.com/justin-wg/single-box-rules/release/json/icloud.json) | [jsDelivr](https://cdn.jsdelivr.net/gh/justin-wg/single-box-rules@release/json/icloud.json) |
-| `google` | Google 在中国大陆可直连的部分域名 | [Raw](https://raw.githubusercontent.com/justin-wg/single-box-rules/release/srs/google.srs) | [jsDelivr](https://cdn.jsdelivr.net/gh/justin-wg/single-box-rules@release/srs/google.srs) | [Raw](https://raw.githubusercontent.com/justin-wg/single-box-rules/release/json/google.json) | [jsDelivr](https://cdn.jsdelivr.net/gh/justin-wg/single-box-rules@release/json/google.json) |
+| `google` | **慎用** · Google 在中国大陆可直连的部分域名 | [Raw](https://raw.githubusercontent.com/justin-wg/single-box-rules/release/srs/google.srs) | [jsDelivr](https://cdn.jsdelivr.net/gh/justin-wg/single-box-rules@release/srs/google.srs) | [Raw](https://raw.githubusercontent.com/justin-wg/single-box-rules/release/json/google.json) | [jsDelivr](https://cdn.jsdelivr.net/gh/justin-wg/single-box-rules@release/json/google.json) |
 | `gfw` | GFWList 域名 | [Raw](https://raw.githubusercontent.com/justin-wg/single-box-rules/release/srs/gfw.srs) | [jsDelivr](https://cdn.jsdelivr.net/gh/justin-wg/single-box-rules@release/srs/gfw.srs) | [Raw](https://raw.githubusercontent.com/justin-wg/single-box-rules/release/json/gfw.json) | [jsDelivr](https://cdn.jsdelivr.net/gh/justin-wg/single-box-rules@release/json/gfw.json) |
 | `greatfire` | GreatFire 域名 | [Raw](https://raw.githubusercontent.com/justin-wg/single-box-rules/release/srs/greatfire.srs) | [jsDelivr](https://cdn.jsdelivr.net/gh/justin-wg/single-box-rules@release/srs/greatfire.srs) | [Raw](https://raw.githubusercontent.com/justin-wg/single-box-rules/release/json/greatfire.json) | [jsDelivr](https://cdn.jsdelivr.net/gh/justin-wg/single-box-rules@release/json/greatfire.json) |
 | `tld-not-cn` | 非中国大陆使用的顶级域名 | [Raw](https://raw.githubusercontent.com/justin-wg/single-box-rules/release/srs/tld-not-cn.srs) | [jsDelivr](https://cdn.jsdelivr.net/gh/justin-wg/single-box-rules@release/srs/tld-not-cn.srs) | [Raw](https://raw.githubusercontent.com/justin-wg/single-box-rules/release/json/tld-not-cn.json) | [jsDelivr](https://cdn.jsdelivr.net/gh/justin-wg/single-box-rules@release/json/tld-not-cn.json) |

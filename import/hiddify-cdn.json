@@ -57,7 +57,7 @@
     {
       "1": 6,
       "2": false,
-      "3": "Google 代理 · google",
+      "3": "Google 代理（慎用） · google",
       "4": 0,
       "5": [
         "https://cdn.jsdelivr.net/gh/justin-wg/single-box-rules@release/srs/google.srs"
@@ -125,6 +125,26 @@
       "5": [
         "https://cdn.jsdelivr.net/gh/justin-wg/single-box-rules@release/srs/tld-not-cn.srs"
       ]
+    },
+    {
+      "1": 14,
+      "2": true,
+      "3": "builtin:bypassLan"
+    },
+    {
+      "1": 15,
+      "2": false,
+      "3": "builtin:systemDirect"
+    },
+    {
+      "1": 16,
+      "2": false,
+      "3": "builtin:blockAds"
+    },
+    {
+      "1": 17,
+      "2": true,
+      "3": "builtin:bypassRegion"
     }
   ]
 }
