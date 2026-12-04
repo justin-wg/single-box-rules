@@ -5,47 +5,73 @@
 <title>导入 Hiddify 路由规则</title>
 <style>
   :root { color-scheme: light dark; font: 1rem/1.65 system-ui, sans-serif; }
-  body { max-width: 38rem; margin: 8vh auto; padding: 0 1.25rem; }
+  body { max-width: 40rem; margin: 8vh auto; padding: 0 1.25rem; }
   h1 { font-size: 1.55rem; }
   a { text-underline-offset: .2em; }
+  button { font: inherit; cursor: pointer; }
+  li { margin-block: .6rem; }
+  textarea { box-sizing: border-box; width: 100%; }
 </style>
 <main>
   <h1>导入 Hiddify 路由规则</h1>
-  <p>导入 14 份 Loyalsoldier 规则，默认启用 7 份。请选择一个下载源。</p>
-  <p><strong>Hiddify 会替换现有自定义路由。</strong>如需保留，请先在「设置 → 路由 → ⋮」中将规则保存到文件。节点订阅会保留。</p>
+  <p>两个下载源使用相同的 14 份规则，默认启用 7 份。任选一个即可。</p>
+  <p><strong>导入会替换现有自定义路由。</strong>如需备份，先在 Hiddify「设置 → 路由 → ⋮」选择「保存规则到文件」。</p>
+  <p>已经打开「路由」页时，推荐下载 JSON，再从右上角 ⋮ 选择「从文件导入规则」。也可以复制导入链接，选择「从剪贴板导入规则」。</p>
   <ul>
-    <li id="cdn">正在读取 jsDelivr 预设…</li>
-    <li id="raw">正在读取 GitHub Raw 预设…</li>
+    <li id="cdn"><a download="hiddify-cdn.json" href="https://github.com/justin-wg/single-box-rules/raw/refs/heads/main/import/hiddify-cdn.json">下载 jsDelivr 版 JSON</a></li>
+    <li id="raw"><a download="hiddify-raw.json" href="https://github.com/justin-wg/single-box-rules/raw/refs/heads/main/import/hiddify-raw.json">下载 GitHub Raw 版 JSON</a></li>
   </ul>
-  <p>打开 Hiddify 后确认导入。也可以下载 JSON，在「设置 → 路由 → ⋮ → 从文件导入」中选取。</p>
+  <p id="status" role="status"></p>
+  <textarea id="manual" aria-label="手动复制导入链接" rows="3" readonly hidden></textarea>
 </main>
 <script>
   const sources = {
-    cdn: ['jsDelivr', 'https://cdn.jsdelivr.net/gh/justin-wg/single-box-rules@main/import/hiddify-cdn.json'],
-    raw: ['GitHub Raw', 'https://raw.githubusercontent.com/justin-wg/single-box-rules/main/import/hiddify-raw.json']
+    cdn: 'https://cdn.jsdelivr.net/gh/justin-wg/single-box-rules@main/import/hiddify-cdn.json',
+    raw: 'https://raw.githubusercontent.com/justin-wg/single-box-rules/main/import/hiddify-raw.json'
   };
-  for (const [id, [name, url]] of Object.entries(sources)) {
-    loadPreset(id, name, url);
-  }
-  async function loadPreset(id, name, url) {
+  const status = document.getElementById('status');
+  const manual = document.getElementById('manual');
+  for (const [id, url] of Object.entries(sources)) loadPreset(id, url);
+
+  async function loadPreset(id, url) {
     const row = document.getElementById(id);
-    const file = document.createElement('a');
-    file.href = url;
-    file.textContent = name + ' JSON';
     try {
       const response = await fetch(url);
       if (!response.ok) throw new Error(response.status);
       const preset = await response.json();
       if (!Array.isArray(preset['1']) || !preset['1'].length) throw new Error('缺少规则');
-      // Hiddify 5.9.15 shares a JSON string containing its protobuf JSON.
-      const bytes = new TextEncoder().encode(JSON.stringify(JSON.stringify(preset)));
+      const json = JSON.stringify(preset);
+      row.querySelector('a').href = URL.createObjectURL(new Blob([json], {type: 'application/json'}));
+      // Hiddify 5.9.15 exports a JSON string containing its protobuf JSON.
+      const bytes = new TextEncoder().encode(JSON.stringify(json));
       const data = btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(''));
-      const link = document.createElement('a');
-      link.href = 'hiddify:///settings/routing-options?routeRule=' + encodeURIComponent(data);
-      link.textContent = '用 ' + name + ' 导入 Hiddify';
-      row.replaceChildren(link, ' · ', file);
+      const uri = 'hiddify:///settings/routing-options?routeRule=' + encodeURIComponent(data);
+      const copy = document.createElement('button');
+      copy.textContent = '复制导入链接';
+      copy.addEventListener('click', () => copyLink(uri));
+      const open = document.createElement('a');
+      open.textContent = '唤起 Hiddify';
+      open.href = uri;
+      open.addEventListener('click', () => {
+        status.textContent = '若没有弹窗，请退出 Hiddify 的「路由」页后重试，或使用同一行的复制链接或下载 JSON。';
+      });
+      row.append(' · ', copy, ' · ', open);
     } catch {
-      row.replaceChildren(name + ' 预设读取失败。可重新加载或下载 ', file);
+      row.append('（可直接下载文件后导入）');
+    }
+  }
+
+  async function copyLink(uri) {
+    try {
+      await navigator.clipboard.writeText(uri);
+      manual.hidden = true;
+      status.textContent = '已复制。在 Hiddify「设置 → 路由 → ⋮」选择「从剪贴板导入规则」。';
+    } catch {
+      manual.value = uri;
+      manual.hidden = false;
+      manual.focus();
+      manual.select();
+      status.textContent = '请复制下方已选中的完整链接，再在 Hiddify 路由菜单中选择「从剪贴板导入规则」。';
     }
   }
 </script>

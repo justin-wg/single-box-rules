@@ -6,8 +6,8 @@
 
 **导入会替换现有自定义路由列表，节点订阅会保留。** 如果已配置自定义路由，请先在「设置 → 路由 → ⋮」保存规则到文件。Hiddify 会把缺少的内置规则按默认状态补回列表顶部，导入后可调整顺序。[Hiddify 5.9.15 导入实现](https://github.com/hiddify/hiddify-app/blob/v5.9.15/lib/features/route_rules/notifier/rules_notifier.dart)
 
-- **打开 Hiddify 导入**：下载 [导入助手 HTML](https://github.com/justin-wg/single-box-rules/raw/refs/heads/main/import/hiddify.html)，在浏览器中打开，点击一个下载源，再在 Hiddify 确认。
-- **从文件导入**：保存一份 JSON，在「设置 → 路由 → ⋮ → 从文件导入」中选择它。两个版本策略相同，规则下载源分别为 [jsDelivr 加速](https://cdn.jsdelivr.net/gh/justin-wg/single-box-rules@main/import/hiddify-cdn.json) 和 [GitHub Raw](https://raw.githubusercontent.com/justin-wg/single-box-rules/main/import/hiddify-raw.json)。
+- **打开 Hiddify 导入**：下载 [导入助手 HTML](https://github.com/justin-wg/single-box-rules/raw/refs/heads/main/import/hiddify.html)，在浏览器中打开，选择同一行的「唤起 Hiddify」。如果客户端已经停在「路由」页，可先返回上一级再试；内嵌浏览器没有反应时，使用「复制导入链接」，再到 Hiddify「设置 → 路由 → ⋮ → 从剪贴板导入规则」。
+- **从文件导入**：保存一份 JSON，在「设置 → 路由 → ⋮ → 从文件导入规则」中选择它。两个版本策略相同，规则下载源分别为 [jsDelivr 加速](https://cdn.jsdelivr.net/gh/justin-wg/single-box-rules@main/import/hiddify-cdn.json) 和 [GitHub Raw](https://raw.githubusercontent.com/justin-wg/single-box-rules/main/import/hiddify-raw.json)。
 
 预设包含全部 14 份规则。默认启用广告拦截、私有域名直连、局域网 IP 直连、代理域名、直连域名、Telegram IP 代理和中国大陆 IP 直连。Apple、iCloud、Google、桌面进程、GFWList、GreatFire 和非中国大陆顶级域名可按需开启。未命中的流量继续按客户端其余规则处理。远程 SRS 会定期刷新，日常更新无需重复导入。
 
