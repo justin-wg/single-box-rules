@@ -1,0 +1,105 @@
+{
+  "route": {
+    "rule_set": [
+      {
+        "type": "remote",
+        "tag": "loyal-reject",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/justin-wg/single-box-rules/release/srs/reject.srs",
+        "update_interval": "1d"
+      },
+      {
+        "type": "remote",
+        "tag": "loyal-private",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/justin-wg/single-box-rules/release/srs/private.srs",
+        "update_interval": "1d"
+      },
+      {
+        "type": "remote",
+        "tag": "loyal-lancidr",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/justin-wg/single-box-rules/release/srs/lancidr.srs",
+        "update_interval": "1d"
+      },
+      {
+        "type": "remote",
+        "tag": "loyal-proxy",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/justin-wg/single-box-rules/release/srs/proxy.srs",
+        "update_interval": "1d"
+      },
+      {
+        "type": "remote",
+        "tag": "loyal-direct",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/justin-wg/single-box-rules/release/srs/direct.srs",
+        "update_interval": "1d"
+      },
+      {
+        "type": "remote",
+        "tag": "loyal-telegramcidr",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/justin-wg/single-box-rules/release/srs/telegramcidr.srs",
+        "update_interval": "1d"
+      },
+      {
+        "type": "remote",
+        "tag": "loyal-cncidr",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/justin-wg/single-box-rules/release/srs/cncidr.srs",
+        "update_interval": "1d"
+      }
+    ],
+    "rules": [
+      {
+        "rule_set": [
+          "loyal-reject"
+        ],
+        "action": "reject"
+      },
+      {
+        "rule_set": [
+          "loyal-private"
+        ],
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": [
+          "loyal-lancidr"
+        ],
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": [
+          "loyal-proxy"
+        ],
+        "action": "route",
+        "outbound": "proxy"
+      },
+      {
+        "rule_set": [
+          "loyal-direct"
+        ],
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": [
+          "loyal-telegramcidr"
+        ],
+        "action": "route",
+        "outbound": "proxy"
+      },
+      {
+        "rule_set": [
+          "loyal-cncidr"
+        ],
+        "action": "route",
+        "outbound": "direct"
+      }
+    ]
+  }
+}

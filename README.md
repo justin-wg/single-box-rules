@@ -2,7 +2,20 @@
 
 **本项目基于 [Loyalsoldier/clash-rules](https://github.com/Loyalsoldier/clash-rules)。** 规则内容由上游维护。本仓库将上游发布的 14 份 Clash 规则集转换为 sing-box 的二进制规则集（`.srs`）和可读源码（`.json`），供 Hiddify 和其他支持 sing-box 远程规则集的客户端使用。
 
-## 在 Hiddify 中使用
+## 一键导入 Hiddify
+
+**导入会替换现有自定义路由列表，节点订阅会保留。** 如果已配置自定义路由，请先在「设置 → 路由 → ⋮」保存规则到文件。Hiddify 会把缺少的内置规则按默认状态补回列表顶部，导入后可调整顺序。[Hiddify 5.9.15 导入实现](https://github.com/hiddify/hiddify-app/blob/v5.9.15/lib/features/route_rules/notifier/rules_notifier.dart)
+
+- **打开 Hiddify 导入**：下载 [导入助手 HTML](https://github.com/justin-wg/single-box-rules/raw/refs/heads/main/import/hiddify.html)，在浏览器中打开，点击一个下载源，再在 Hiddify 确认。
+- **从文件导入**：保存一份 JSON，在「设置 → 路由 → ⋮ → 从文件导入」中选择它。两个版本策略相同，规则下载源分别为 [jsDelivr 加速](https://cdn.jsdelivr.net/gh/justin-wg/single-box-rules@main/import/hiddify-cdn.json) 和 [GitHub Raw](https://raw.githubusercontent.com/justin-wg/single-box-rules/main/import/hiddify-raw.json)。
+
+预设包含全部 14 份规则。默认启用广告拦截、私有域名直连、局域网 IP 直连、代理域名、直连域名、Telegram IP 代理和中国大陆 IP 直连。Apple、iCloud、Google、桌面进程、GFWList、GreatFire 和非中国大陆顶级域名可按需开启。未命中的流量继续按客户端其余规则处理。远程 SRS 会定期刷新，日常更新无需重复导入。
+
+## 原生 sing-box 配置
+
+原生 sing-box 可将以下 JSON 的 `route.rule_set` 和 `route.rules` 合并到现有配置，将路由规则放在兜底规则之前。片段包含与 Hiddify 预设默认启用的 7 项相同的策略，使用 `direct` 和 `proxy` 两个出站标签，请按现有配置的实际标签调整。适用于支持规则动作的 sing-box 1.11 及以上版本。[jsDelivr 加速](https://cdn.jsdelivr.net/gh/justin-wg/single-box-rules@main/import/sing-box-cdn.json) · [GitHub Raw](https://raw.githubusercontent.com/justin-wg/single-box-rules/main/import/sing-box-raw.json)
+
+## 在 Hiddify 中单独添加规则
 
 1. 打开 **设置 → 路由**，点 **＋** 添加规则。
 2. 选择匹配后的出站，在 **URLset** 中粘贴下表的 **SRS** 链接。例如，拦截广告可选择 **Block**，使用 `reject` 这一行；国内直连可选择 **Direct**，使用 `direct`。
