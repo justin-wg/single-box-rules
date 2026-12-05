@@ -51,7 +51,8 @@
       <label for="source">规则下载源</label>
       <select id="source"><option value="cdn">jsDelivr 加速</option><option value="raw">GitHub Raw</option></select>
       <p class="note"><strong>导入会替换现有自定义路由。</strong>如需备份，请先在「设置 → 路由 → ⋮」保存规则。节点订阅会保留。</p>
-      <button id="open" class="primary" disabled>打开 Hiddify</button>
+      <p id="open-note" class="note"><strong>一键导入前，请先退出 Hiddify 的「设置 → 路由」页面。</strong>停留在该页面时，点击「打开 Hiddify」可能没有反应。若已在路由页，请返回上一级后再点击。</p>
+      <button id="open" class="primary" aria-describedby="open-note" disabled>打开 Hiddify</button>
       <div class="secondary"><button id="copy" disabled>复制链接</button><button id="download" disabled>下载 JSON</button></div>
       <p id="status" role="status"></p>
       <textarea id="manual" aria-label="手动复制导入链接" rows="3" readonly hidden></textarea>
